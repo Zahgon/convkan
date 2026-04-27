@@ -102,71 +102,11 @@ class ConvKAN(torch.nn.Module):
         )
 
     def forward(self, x):
-        if self.padding_mode != "zeros":
-            x = F.pad(x, self._reversed_padding_repeated_twice, mode=self.padding_mode)
-            padding = (0, 0)  # Reset padding because we already applied it
-        else:
-            padding = self.padding
-
-        x_unf = F.unfold(
-            x,
-            kernel_size=self.kernel_size,
-            padding=padding,
-            stride=self.stride,
-            dilation=self.dilation,
-        )
-
-        batch_size, channels_and_elem, n_patches = x_unf.shape
-
-        # Ensuring group separation is maintained in the input
-        x_unf = (
-            x_unf.permute(0, 2, 1)  # [B, H_out * W_out, channels * elems]
-            .reshape(
-                batch_size * n_patches, self.groups, channels_and_elem // self.groups
-            )  # [B * H_out * W_out, groups, out_channels // groups]
-            .permute(1, 0, 2)
-        )  # [groups, B * H_out * W_out, out_channels // groups]
-
-        output = self.kan_layer(
-            x_unf
-        )  # [groups, B * H_out * W_out, out_channels // groups]
-        output = (
-            output.permute(1, 0, 2).reshape(batch_size, n_patches, -1).permute(0, 2, 1)
-        )
-
-        # Compute output dimensions
-        output_height = (
-                                x.shape[2]
-                                + 2 * padding[0]
-                                - self.dilation[0] * (self.kernel_size[0] - 1)
-                                - 1
-                        ) // self.stride[0] + 1
-        output_width = (
-                               x.shape[3]
-                               + 2 * padding[1]
-                               - self.dilation[1] * (self.kernel_size[1] - 1)
-                               - 1
-                       ) // self.stride[1] + 1
-
-        # Reshape output to the expected output format
-        output = output.view(
-            x.shape[0],  # batch size
-            self.out_channels,  # total output channels
-            output_height,
-            output_width,
-        )
-
-        return output
+        pass
 
     def _calculate_same_padding(self):
-        padding = []
-        for i in range(2):
-            pad = self.dilation[i] * (self.kernel_size[i] - 1) // 2
-            padding.append(pad)
-        return tuple(padding)
+        pass
 
 
 def _pair(x):
-    if isinstance(x, (int, float)):
-        return x, x
-    return x
+    pass

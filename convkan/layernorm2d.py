@@ -12,11 +12,4 @@ class LayerNorm2D(nn.Module):
 
     def forward(self, x):
         # Compute the mean and variance
-        mean = x.mean(dim=1, keepdim=True)
-        var = x.var(dim=1, keepdim=True, unbiased=False)
-
-        # Normalize
-        x_normalized = (x - mean) / torch.sqrt(var + self.eps)
-
-        # Scale and shift
-        return self.gamma * x_normalized + self.beta
+        pass
